@@ -45,8 +45,8 @@ export class BoomContext {
         return new BoomResponse(html, {headers: {"Content-Type": "text/html"}})
     }
 
-    json(json: any) {
-        return new BoomResponse(JSON.stringify(json), {headers: {"Content-Type": "application/json"}})
+    json(json: any, space?: number) {
+        return new BoomResponse(JSON.stringify(json, null, space), {headers: {"Content-Type": "application/json"}})
     }
 }
 

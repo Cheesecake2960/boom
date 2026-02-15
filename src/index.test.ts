@@ -8,3 +8,18 @@ test("checking routing", async () => {
 
     expect((await app.router("/", new BoomContext())).content).toBe("<h1>hi</h1>")
 })
+
+test("checking routing with async", async () => {
+    const app = new Boom()
+
+    app.get("/", async (c) => {
+        const html = await new Promise<string>((resolve) => {
+            setTimeout(() => {
+                resolve("<h1>hi</h1>")
+            }, 1000)
+        })
+        return c.html(html)
+    })
+
+    expect((await app.router("/", new BoomContext())).content).toBe("<h1>hi</h1>")
+})

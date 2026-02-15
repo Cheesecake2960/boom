@@ -33,9 +33,18 @@ export class BoomRequest {
 export class BoomContext {
     request?: BoomRequest
     headers: {[key: string]: string} = {}
+    statusCode: number = 200
 
     constructor(request?: BoomRequest) {
         this.request = request
+    }
+
+    get test() {
+        return false
+    }
+
+    status(status: number) {
+        this.statusCode = status
     }
 
     setHeader(key: string, value: string) {
@@ -44,17 +53,31 @@ export class BoomContext {
 
     text(text: string) {
         this.setHeader("Content-Type", "text/plain")
-        return new BoomResponse(text, {headers: this.headers})
+        return new BoomResponse(text, {headers: this.headers, status: this.statusCode})
     }
 
     html(html: string) {
         this.setHeader("Content-Type", "text/html")
-        return new BoomResponse(html, {headers: this.headers})
+        return new BoomResponse(html, {headers: this.headers, status: this.statusCode})
     }
 
     json(json: any, space?: number) {
         this.setHeader("Content-Type", "application/json")
-        return new BoomResponse(JSON.stringify(json, null, space), {headers: this.headers})
+        return new BoomResponse(JSON.stringify(json, null, space), {headers: this.headers, status: this.statusCode})
+    }
+}
+
+export class BoomTestContext extends BoomContext{
+    constructor(method: string = "GET") {
+        const mockRequest = new BoomRequest({
+            method,
+            headers: {}
+        } as http.IncomingMessage);
+        super(mockRequest);
+    }
+
+    get test() {
+        return true
     }
 }
 

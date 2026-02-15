@@ -50,17 +50,45 @@ export class BoomContext {
     }
 }
 
-type BoomHandler = (c: BoomContext) => BoomResponse | Promise<BoomResponse>
+type BoomHandlerFunction = (c: BoomContext) => BoomResponse | Promise<BoomResponse>
+type BoomHandler = {
+    handler: BoomHandlerFunction
+    method: string
+}
 
 export class Boom {
     handlers: {[pathname: string]: BoomHandler} = {}
 
-    get(pathname: string, handler: BoomHandler) {
-        this.handlers[pathname] = handler
+    addHandler(pathname: string, handler: BoomHandlerFunction, method: string) {
+        this.handlers[pathname] = {handler: handler, method: method}
+    }
+
+    get(pathname: string, handler: BoomHandlerFunction) {
+        this.addHandler(pathname, handler, "GET")
+    }
+
+    post(pathname: string, handler: BoomHandlerFunction) {
+        this.addHandler(pathname, handler, "POST")
+    }
+
+    put(pathname: string, handler: BoomHandlerFunction) {
+        this.addHandler(pathname, handler, "PUT")
+    }
+
+    delete(pathname: string, handler: BoomHandlerFunction) {
+        this.addHandler(pathname, handler, "DELETE")
+    }
+    
+    patch(pathname: string, handler: BoomHandlerFunction) {
+        this.addHandler(pathname, handler, "PATCH")
     }
 
     notFound() {
         return new BoomResponse("404 Not Found", {status: 404})
+    }
+
+    methodNotAllowed() {
+        return new BoomResponse("405 Method Not Allowed", {status: 405})
     }
 
     router(pathname: string, c: BoomContext) {
@@ -70,7 +98,11 @@ export class Boom {
             return this.notFound()
         }
 
-        return handler(c);
+        if (handler.method !== c.request?.method) {
+            return this.methodNotAllowed()
+        }
+        
+        return handler.handler(c);
     }
 }
 

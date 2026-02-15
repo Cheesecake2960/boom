@@ -50,7 +50,7 @@ export class BoomContext {
     }
 }
 
-type BoomHandler = (c: BoomContext) => BoomResponse
+type BoomHandler = (c: BoomContext) => BoomResponse | Promise<BoomResponse>
 
 export class Boom {
     handlers: {[pathname: string]: BoomHandler} = {}
@@ -83,11 +83,11 @@ const defaultOptions: Options = {port: 8000, defaultHeaders: {"Content-Type": "t
 export function start(app: Boom, started?: () => any, opts?: Options) {
     const options = opts || defaultOptions
 
-    const server = http.createServer((req, res) => {
+    const server = http.createServer(async (req, res) => {
         const request = new BoomRequest(req)
         const url = new URL(req.url || '/', `http://${req.headers.host}`)
         const pathname = url.pathname
-        const response = app.router(pathname, new BoomContext(request))
+        const response = await app.router(pathname, new BoomContext(request))
 
         res.statusCode = response.status
         res.setHeaders(new Headers(options.defaultHeaders))

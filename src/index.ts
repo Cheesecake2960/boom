@@ -85,7 +85,8 @@ export function start(app: Boom, started?: () => any, opts?: Options) {
 
     const server = http.createServer((req, res) => {
         const request = new BoomRequest(req)
-        const pathname = req.url || '/'
+        const url = new URL(req.url || '/', `http://${req.headers.host}`)
+        const pathname = url.pathname
         const response = app.router(pathname, new BoomContext(request))
 
         res.statusCode = response.status

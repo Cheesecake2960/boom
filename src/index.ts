@@ -18,35 +18,43 @@ export class BoomRequest {
     raw: http.IncomingMessage
 
     constructor(request: http.IncomingMessage) {
-        this.raw = request;
+        this.raw = request
     }
 
     get method() {
-        return this.raw.method;
+        return this.raw.method
     }
 
     get headers() {
-        return this.raw.headers;
+        return this.raw.headers
     }
 }
 
 export class BoomContext {
     request?: BoomRequest
+    headers: {[key: string]: string} = {}
 
     constructor(request?: BoomRequest) {
         this.request = request
     }
 
+    setHeader(key: string, value: string) {
+        this.headers[key] = value
+    }
+
     text(text: string) {
-        return new BoomResponse(text, {headers: {"Content-Type": "text/plaintext"}})
+        this.setHeader("Content-Type", "text/plain")
+        return new BoomResponse(text, {headers: this.headers})
     }
 
     html(html: string) {
-        return new BoomResponse(html, {headers: {"Content-Type": "text/html"}})
+        this.setHeader("Content-Type", "text/html")
+        return new BoomResponse(html, {headers: this.headers})
     }
 
     json(json: any, space?: number) {
-        return new BoomResponse(JSON.stringify(json, null, space), {headers: {"Content-Type": "application/json"}})
+        this.setHeader("Content-Type", "application/json")
+        return new BoomResponse(JSON.stringify(json, null, space), {headers: this.headers})
     }
 }
 
@@ -102,7 +110,7 @@ export class Boom {
             return this.methodNotAllowed()
         }
         
-        return handler.handler(c);
+        return handler.handler(c)
     }
 }
 
@@ -119,7 +127,8 @@ export function start(app: Boom, started?: () => any, opts?: Options) {
         const request = new BoomRequest(req)
         const url = new URL(req.url || '/', `http://${req.headers.host}`)
         const pathname = url.pathname
-        const response = await app.router(pathname, new BoomContext(request))
+        const context = new BoomContext(request)
+        const response = await app.router(pathname, context)
 
         res.statusCode = response.status
         res.setHeaders(new Headers(options.defaultHeaders))

@@ -152,11 +152,13 @@ export function start(app: Boom, started?: () => any, opts?: Options) {
         const pathname = url.pathname
         const context = new BoomContext(request)
         const response = await app.router(pathname, context)
-
+        
         res.statusCode = response.status
         res.setHeaders(new Headers(options.defaultHeaders))
         res.setHeaders(new Headers(response.headers))
         res.end(response.content)
+
+        console.log(`[${request.method}] (${new Date().toISOString()}) ${pathname} - ${response.status}`)
     })
 
     server.listen(options.port)

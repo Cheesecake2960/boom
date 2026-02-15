@@ -78,7 +78,7 @@ type Options = {
     port?: number,
     defaultHeaders?: {[key: string]: string}
 }
-const defaultOptions: Options = {port: 8000, defaultHeaders: {"Content-Type": "text/plaintext", "Server": "Boom"}}
+const defaultOptions: Options = {port: 8000, defaultHeaders: {"Content-Type": "text/plain", "Server": "Boom"}}
 
 export function start(app: Boom, started?: () => any, opts?: Options) {
     const options = opts || defaultOptions

@@ -5,17 +5,17 @@ export class BoomResponse {
     headers?: {[key: string]: string}
     status: number = 200
 
-    constructor(content: string, meta?: {status?: number, headers?: {[key: string]: string}}) {
+    constructor(content: string, options?: {status?: number, headers?: {[key: string]: string}}) {
         this.content = content
-        if (typeof meta !== "undefined") {
-            this.headers = meta.headers
-            this.status = meta.status || 200
+        if (typeof options !== "undefined") {
+            this.headers = options.headers
+            this.status = options.status || 200
         }
     }
 }
 
 export class BoomRequest {
-    raw: http.IncomingMessage
+    private raw: http.IncomingMessage
 
     constructor(request: http.IncomingMessage) {
         this.raw = request
@@ -33,7 +33,7 @@ export class BoomRequest {
 export class BoomContext {
     request?: BoomRequest
     headers: {[key: string]: string} = {}
-    statusCode: number = 200
+    private statusCode: number = 200
 
     constructor(request?: BoomRequest) {
         this.request = request
@@ -88,7 +88,7 @@ type BoomHandler = {
 }
 
 export class Boom {
-    handlers: {[pathname: string]: BoomHandler} = {}
+    private handlers: {[pathname: string]: BoomHandler} = {}
 
     addHandler(pathname: string, handler: BoomHandlerFunction, method: string) {
         this.handlers[pathname] = {handler: handler, method: method}

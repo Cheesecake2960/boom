@@ -1,4 +1,5 @@
 import http from "http"
+import { PathTreeRoot } from "./pathtree.js"
 
 export class BoomResponse {
     content: string
@@ -88,10 +89,11 @@ type BoomHandler = {
 }
 
 export class Boom {
-    private handlers: {[pathname: string]: BoomHandler} = {}
+    private handlersTree = new PathTreeRoot<BoomHandler>()
 
     addHandler(pathname: string, handler: BoomHandlerFunction, method: string) {
-        this.handlers[pathname] = {handler: handler, method: method}
+        const newHandler: BoomHandler = {handler: handler, method: method}
+        this.handlersTree.addTreeElement(pathname, newHandler)
     }
 
     get(pathname: string, handler: BoomHandlerFunction) {
@@ -123,7 +125,7 @@ export class Boom {
     }
 
     router(pathname: string, c: BoomContext) {
-        const handler = this.handlers[pathname]
+        const handler = this.handlersTree.match(pathname)
 
         if (typeof handler === "undefined") {
             return this.notFound()
